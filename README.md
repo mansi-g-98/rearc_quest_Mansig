@@ -160,37 +160,65 @@ AWS Lambda
 Executes Part 1 (BLS → S3 sync) and Part 2 (Population API → S3)
 Implemented as a lightweight wrapper that calls existing Python scripts
 
-### Amazon S3
-Stores raw BLS files (bls/pr/)
-Stores API output (api/population.json)
+## Resources Created
+### Lambda (Ingestion)
+- Function name: quest_mansi
+- Runtime: Python 3.11
+- Handler: lambda_handler.handler
+- Timeout: 5 minutes
+- Environment variables:
+  - BUCKET = rearc-quest-mansi
+  - BLS_PREFIX = bls/pr/
+  - POP_KEY = api/population.json
+  - USER_AGENT = Mansi Gangakhedkar (email)
 
-### Amazon SQS
-Receives a message whenever population.json is written to S3
+### SQS
+- Queue name: quest_mansi_queue
+- Queue ARN: arn:aws:sqs:us-east-2:254673923303:quest_mansi_queue
 
-### S3 Event Notifications
-Automatically sends messages to SQS on object creation
+### S3 Event Notification → SQS
+- Bucket: rearc-quest-mansi
+- Event: ObjectCreated (All)
+- Prefix: api/
+- Suffix: population.json
+- Destination: quest_mansi_queue
+
+### SQS Access Policy (to allow S3 publish)
+```json
+{
+  "Version": "2012-10-17",
+  "Id": "__default_policy_ID",
+  "Statement": [
+    {
+      "Sid": "__owner_statement",
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::254673923303:root"
+      },
+      "Action": "SQS:*",
+      "Resource": "arn:aws:sqs:us-east-2:254673923303:quest_mansi_queue"
+    },
+    {
+      "Sid": "AllowS3SendMessage",
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "s3.amazonaws.com"
+      },
+      "Action": "sqs:SendMessage",
+      "Resource": "arn:aws:sqs:us-east-2:254673923303:quest_mansi_queue",
+      "Condition": {
+        "StringEquals": {
+          "aws:SourceAccount": "254673923303"
+        },
+        "ArnLike": {
+          "aws:SourceArn": "arn:aws:s3:::rearc-quest-mansi"
+        }
+      }
+    }
+  ]
+}
 
 
-### Lambda Implementation
-
-Function name: quest_mansi
-Runtime: Python 3.11
-
-Purpose:
-Run Part 1 and Part 2 ingestion scripts
-Sync BLS data to S3
-Fetch population data and save JSON to S3
-The Lambda function acts only as a wrapper and reuses the same Python scripts developed earlier.
-
-### S3 → SQS Event Trigger
-Bucket: rearc-quest-mansi
-Trigger condition:
-Prefix: api/
-Suffix: population.json
-Event type: ObjectCreated (All)
-Destination: quest_mansi_queue
-
-Whenever the population JSON file is written or updated, a message is automatically sent to SQS.
 
 ## CITATIONS AND AI Support
 This quest gave me an opportunnity to work on AWS, something that is a new platform for me. I wanted to challenge myself to tackle a new cloud, having primarily worked with Azure and Databricks.
