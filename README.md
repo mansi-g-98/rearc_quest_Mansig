@@ -196,7 +196,7 @@ Whenever the population JSON file is written or updated, a message is automatica
 This quest gave me an opportunnity to work on AWS, something that is a new platform for me. I wanted to challenge myself to tackle a new cloud, having primarily worked with Azure and Databricks.
 After a lot of google search and chatgpt prompts these are some of the refrence videos I used for AWS and chatgpt helped me write this readme in a professional manner along with helping me connect my VSCode environment to AWS .
 
-Github copilot is anoither tool that helped me with suggestions during the coding of Steps 1,2 and 3 with debugginf and correcting my errors.(python env issues and downloading libraries)
+Github copilot is anoither tool that helped me with suggestions during the coding of Steps 1,2 and 3 with debugging and correcting my errors.(python env issues and downloading libraries)
 
 Learning Resources
 
@@ -211,6 +211,9 @@ https://www.youtube.com/watch?v=VQ9Qn4z6P7Q
 
 Connecting VS Code
 https://www.youtube.com/watch?v=nQcRgx6JSWM
+
+Python URL Requests
+https://www.youtube.com/watch?v=tb8gHvYlCFs  
 
 Python URL Requests
 https://www.youtube.com/watch?v=tb8gHvYlCFs  
